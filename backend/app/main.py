@@ -30,9 +30,11 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     # Antigravity: CORS 에러 해결을 위해 allow_credentials=True 시 와일드카드(*) 대신 구체적인 프론트엔드 주소를 명시합니다. (한국어 주석)
+    # 또한 실배포된 프론트엔드 주소(https://pjt-002-frontend.vercel.app)를 CORS 오리진 목록에 명시적으로 추가합니다. (한국어 주석)
     allow_origins=[
         "http://localhost:5174",
-        "http://localhost:5173"
+        "http://localhost:5173",
+        "https://pjt-002-frontend.vercel.app"
     ],
     allow_credentials=True,
     allow_methods=["*"],
