@@ -49,7 +49,7 @@ def get_root_landing():
     <html lang="ko">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Mother's Safety Monitor API Server</title>
         <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
         <style>
@@ -261,6 +261,20 @@ def get_root_landing():
             footer a:hover {
                 text-decoration: underline;
             }
+
+            /* 모바일 반응형 대응 (한국어 주석) */
+            @media (max-width: 480px) {
+                .container {
+                    padding: 24px 16px;
+                    border-radius: 16px;
+                }
+                h1 {
+                    font-size: 1.8rem;
+                }
+                .status-panel {
+                    grid-template-columns: 1fr;
+                }
+            }
         </style>
     </head>
     <body>
@@ -454,6 +468,27 @@ def get_safety_status(request: Request, subject_id: int = 1, db: Session = Depen
                         transition: all 0.2s;
                     }}
                     .back-btn:hover {{ background: rgba(255, 255, 255, 0.1); }}
+
+                    /* 모바일 반응형 대응 (한국어 주석) */
+                    @media (max-width: 480px) {{
+                        .card {{
+                            padding: 20px 15px;
+                            border-radius: 16px;
+                        }}
+                        .profile-img {{
+                            width: 140px;
+                            height: 140px;
+                        }}
+                        h2 {{
+                            font-size: 1.5rem;
+                        }}
+                        .info-grid {{
+                            grid-template-columns: 1fr;
+                        }}
+                        .info-item {{
+                            padding: 10px;
+                        }}
+                    }}
                 </style>
             </head>
             <body>
@@ -598,7 +633,7 @@ def get_activity_logs(request: Request, subject_id: int = 1, db: Session = Depen
             <html>
             <head>
                 <meta charset="UTF-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
                 <title>어머님 활동 타임라인</title>
                 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
                 <style>
@@ -688,6 +723,29 @@ def get_activity_logs(request: Request, subject_id: int = 1, db: Session = Depen
                         margin-top: 15px;
                     }}
                     .back-btn:hover {{ background: rgba(255, 255, 255, 0.1); }}
+
+                    /* 모바일 반응형 대응 (한국어 주석) */
+                    @media (max-width: 480px) {{
+                        .card {{
+                            padding: 20px 15px;
+                            border-radius: 16px;
+                        }}
+                        .timeline {{
+                            padding-left: 10px;
+                        }}
+                        .timeline::before {{
+                            left: 18px;
+                        }}
+                        .timeline-badge {{
+                            margin-left: 0;
+                        }}
+                        .timeline-content {{
+                            padding: 10px 14px;
+                        }}
+                        .room-name {{
+                            font-size: 0.95rem;
+                        }}
+                    }}
                 </style>
             </head>
             <body>
