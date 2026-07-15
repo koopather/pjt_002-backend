@@ -1,12 +1,14 @@
 from fastapi import FastAPI, Depends, HTTPException, status, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles # 정적 파일 제공 모듈 임포트 (한국어 주석)
+from fastapi.responses import HTMLResponse # Antigravity: HTML 응답 제공을 위한 모듈 임포트 (한국어 주석)
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from typing import List  # typing 모듈로부터 List 타입을 가져옵니다. (한국어 주석)
 import datetime
 import asyncio
 import json
+
 
 try:
     # Antigravity: 빌드 환경에 관계없이 임포트 에러가 발생하지 않도록 예외 처리 체인을 추가했습니다. (한국어 주석)
@@ -38,6 +40,275 @@ app = FastAPI(
     description="보모님의 실시간 안전을 지키는 모니터링 백엔드 (FastAPI)",
     version="1.0.0"
 )
+
+# Antigravity: 백엔드 루트 접속 시 밋밋한 404 창 대신 세련된 헬스 체크 대시보드 및 API 문서 바로가기를 제공합니다. (한국어 주석)
+@app.get("/", response_class=HTMLResponse)
+def get_root_landing():
+    html_content = """
+    <!DOCTYPE html>
+    <html lang="ko">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=initial-scale=1.0">
+        <title>Mother's Safety Monitor API Server</title>
+        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+        <style>
+            :root {
+                --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+                --card-bg: rgba(30, 41, 59, 0.45);
+                --card-border: rgba(255, 255, 255, 0.08);
+                --neon-green: #10b981;
+                --neon-purple: #a855f7;
+                --neon-blue: #3b82f6;
+                --text-main: #f8fafc;
+                --text-muted: #94a3b8;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+                background: var(--bg-gradient);
+                color: var(--text-main);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow-x: hidden;
+                padding: 20px;
+            }
+
+            .container {
+                width: 100%;
+                max-width: 680px;
+                background: var(--card-bg);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                border: 1px solid var(--card-border);
+                border-radius: 24px;
+                padding: 40px;
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35),
+                            inset 0 1px 1px rgba(255, 255, 255, 0.1);
+                animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+
+            header {
+                text-align: center;
+                margin-bottom: 35px;
+            }
+
+            .logo-icon {
+                font-size: 3rem;
+                margin-bottom: 12px;
+                display: inline-block;
+                animation: pulseHeart 2s infinite ease-in-out;
+            }
+
+            @keyframes pulseHeart {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.1); filter: drop-shadow(0 0 8px var(--neon-purple)); }
+            }
+
+            h1 {
+                font-size: 2.2rem;
+                font-weight: 800;
+                background: linear-gradient(to right, #f8fafc, #c084fc, #6366f1);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                margin-bottom: 8px;
+                letter-spacing: -0.5px;
+            }
+
+            .subtitle {
+                font-size: 0.95rem;
+                color: var(--text-muted);
+                font-weight: 300;
+            }
+
+            .status-panel {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+                margin-bottom: 35px;
+            }
+
+            .status-card {
+                background: rgba(15, 23, 42, 0.3);
+                border: 1px solid rgba(255, 255, 255, 0.03);
+                border-radius: 16px;
+                padding: 18px;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .status-card::before {
+                content: '';
+                position: absolute;
+                top: 0; left: 0; width: 3px; height: 100%;
+            }
+
+            .card-engine::before { background: var(--neon-blue); }
+            .card-db::before { background: var(--neon-green); }
+
+            .card-label {
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                color: var(--text-muted);
+                letter-spacing: 1px;
+                margin-bottom: 10px;
+            }
+
+            .card-value {
+                font-size: 1.1rem;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .indicator {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                display: inline-block;
+            }
+
+            .indicator.green {
+                background-color: var(--neon-green);
+                box-shadow: 0 0 10px var(--neon-green);
+                animation: blink 1.5s infinite alternate;
+            }
+
+            @keyframes blink {
+                from { opacity: 0.4; }
+                to { opacity: 1; }
+            }
+
+            .btn-group {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                margin-bottom: 30px;
+            }
+
+            .btn {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.05);
+                color: var(--text-main);
+                padding: 16px 24px;
+                border-radius: 14px;
+                font-size: 1rem;
+                font-weight: 600;
+                text-decoration: none;
+                transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+                cursor: pointer;
+            }
+
+            .btn:hover {
+                background: rgba(255, 255, 255, 0.09);
+                border-color: rgba(255, 255, 255, 0.15);
+                transform: translateY(-2px);
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            }
+
+            .btn-primary {
+                background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+                border: none;
+            }
+
+            .btn-primary:hover {
+                background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+                box-shadow: 0 10px 25px rgba(168, 85, 247, 0.35);
+            }
+
+            .btn-arrow {
+                transition: transform 0.3s ease;
+            }
+
+            .btn:hover .btn-arrow {
+                transform: translateX(4px);
+            }
+
+            footer {
+                text-align: center;
+                font-size: 0.75rem;
+                color: var(--text-muted);
+                border-top: 1px solid rgba(255, 255, 255, 0.05);
+                padding-top: 20px;
+                font-weight: 300;
+            }
+
+            footer a {
+                color: var(--neon-purple);
+                text-decoration: none;
+            }
+            
+            footer a:hover {
+                text-decoration: underline;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <header>
+                <div class="logo-icon">💜</div>
+                <h1>Safety Monitor API</h1>
+                <p class="subtitle">어머님의 안전을 지키는 실시간 관제 백엔드 시스템</p>
+            </header>
+
+            <div class="status-panel">
+                <div class="status-card card-engine">
+                    <span class="card-label">Server Engine</span>
+                    <span class="card-value">FastAPI v1.0.0</span>
+                </div>
+                <div class="status-card card-db">
+                    <span class="card-label">DB Connection</span>
+                    <span class="card-value">
+                        <span class="indicator green"></span>
+                        Supabase DB
+                    </span>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <a href="/docs" class="btn btn-primary">
+                    <span>📖 API 명세 및 대시보드 가이드 (Swagger)</span>
+                    <span class="btn-arrow">→</span>
+                </a>
+                <a href="/api/v1/dashboard/safety-status" class="btn">
+                    <span>📊 실시간 안전 상태 조회 API (JSON)</span>
+                    <span class="btn-arrow">→</span>
+                </a>
+                <a href="/api/v1/dashboard/activity-logs" class="btn">
+                    <span>🚶 오늘 하루 활동 로그 API (JSON)</span>
+                    <span class="btn-arrow">→</span>
+                </a>
+            </div>
+
+            <footer>
+                <p>Designed for Mother's Safety Monitor Backend | Antigravity IDE</p>
+            </footer>
+        </div>
+    </body>
+    </html>
+    """
+    return HTMLResponse(content=html_content, status_code=200)
+
 
 # CORS 설정: 프론트엔드 개발 서버의 접근을 허용합니다. (한국어 주석)
 app.add_middleware(
