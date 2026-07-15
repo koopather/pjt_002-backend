@@ -8,8 +8,21 @@ import datetime
 import asyncio
 import json
 
-from .database import get_db, SessionLocal
-from . import schemas
+try:
+    # Antigravity: 빌드 환경에 관계없이 임포트 에러가 발생하지 않도록 예외 처리 체인을 추가했습니다. (한국어 주석)
+    # 1) 로컬 패키지 구동용 상대 임포트 (한국어 주석)
+    from .database import get_db, SessionLocal
+    from . import schemas
+except ImportError:
+    try:
+        # 2) Vercel backend 폴더 루트 빌드용 절대 임포트 (한국어 주석)
+        from app.database import get_db, SessionLocal
+        from app import schemas
+    except ImportError:
+        # 3) Vercel 최상위 폴더 루트 빌드용 절대 임포트 (한국어 주석)
+        from backend.app.database import get_db, SessionLocal
+        from backend.app import schemas
+
 
 # 💡 [FastAPI Endpoint (엔드포인트)]
 # 실생활 비유: 레스토랑의 특정 요리 주문 전용 창구인 **'스테이크 수령창구'** 또는 **'음료 주문창구'** 입니다.
