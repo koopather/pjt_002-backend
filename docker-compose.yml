@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  # 1. 데이터베이스 서비스 (PostgreSQL)
+  db:
+    image: postgres:15-alpine             # 경량화된 PostgreSQL 15 버전 이미지를 사용합니다. (한국어 주석)
+    container_name: docker-test-db        # 컨테이너 이름을 명시적으로 지정합니다. (한국어 주석)
+    restart: always                       # 비정상 종료 시 항상 재시작하도록 설정합니다. (한국어 주석)
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}     # 루트 .env 로부터 유저 정보 수신 (한국어 주석)
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD} # 루트 .env 로부터 비밀번호 수신 (한국어 주석)
+      POSTGRES_DB: ${POSTGRES_DB}         # 루트 .env 로부터 DB 명 수신 (한국어 주석)
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"    # 외부 호스트와 내부 5432 포트 매핑 (한국어 주석)
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # 데이터베이스 파일 영구 보관용 볼륨 설정 (한국어 주석)
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql # 초기 구동 시 실행할 SQL 파일 마운트 (한국어 주석)
+
+  # 2. 백엔드 API 서비스 (FastAPI)
+  backend:
+    build:
+      context: ./backend                  # backend 폴더의 Dockerfile을 기반으로 빌드합니다. (한국어 주석)
+    container_name: docker-test-backend   # 백엔드 컨테이너 이름 지정 (한국어 주석)
+    restart: always                       # 서버 에러 발생 시 자동 재기동 (한국어 주석)
+    ports:
+      - "${PORT:-8000}:8000"              # 호스트 포트 8000과 컨테이너 포트 8000을 연결 (한국어 주석)
+    environment:
+      DB_USER: ${DB_USER}                 # DB 접속 정보 주입 (한국어 주석)
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_HOST: db                         # DB 서비스명 'db'와 호스트 이름 자동 매핑 (한국어 주석)
+      DB_NAME: ${DB_NAME}
+      DB_PORT: ${DB_PORT}
+    depends_on:
+      - db                                # 데이터베이스가 완전히 뜬 뒤 백엔드가 켜지도록 종속성 설정 (한국어 주석)
+
+volumes:
+  pgdata:                                 # 볼륨 이름 선언 (한국어 주석)

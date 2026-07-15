@@ -1,0 +1,36 @@
+# Main Dashboard
+
+## Purpose
+A main screen designed to immediately alleviate anxiety by providing visual reassurance of the mother's safety, along with a quick action button for calling.
+
+## Layout & Components
+
+- **Top (Fixed):** Navigation Bar
+  - Title: "Mother's Home" (`{typography.body}`, `{colors.ink}`)
+  - Right: Settings (Gear) Icon
+
+- **Hero Section:** Image Card with Overlay Badge
+  - Image: A warm, cozy living room photo (16:9 ratio, `{rounded.md}`)
+  - Overlay Badge (Bottom-left over the image): 
+    - Background: `{colors.surface}`, Text: "🟢 Live Monitoring" (`{typography.caption}`)
+    - Style: Pill shape (`{rounded.full}`)
+
+- **Status Highlight:** 
+  - Main Text: "SAFE" (`{typography.display}`, `{colors.safe}`)
+  - Sub Text: "Last Activity: Living Room (2 mins ago)" (`{typography.caption}`, `{colors.mute}`)
+  - Spacing: 1px hairline (`{colors.canvas}`) divider below the text
+
+- **Activity List:** List Layout
+  - Section Title: "Today's Activity" (`{typography.body}`, `{colors.ink}`)
+  - List Items (with left icons and 1px hairline dividers):
+    - "[Refrigerator Icon] Kitchen - 10:30 AM" 
+    - "[Bed Icon] Bedroom - 09:15 AM"
+
+- **Floating Action Button (FAB - Bottom Right Fixed):**
+  - Shape: `{rounded.full}`, Drop shadow applied
+  - Background: `{colors.safe}`
+  - Icon: Phone Icon (Call Mother)
+
+- **Bottom Navigation (Fixed):** 
+  - Background: `{colors.surface}`, Top Border: 1px hairline
+  - 3 Tabs: "Home (Active)", "History", "Profile" (`{typography.caption}`)

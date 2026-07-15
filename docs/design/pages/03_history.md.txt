@@ -1,0 +1,32 @@
+# Activity History
+
+## Purpose
+A chronological list layout that allows the user to carefully review past activities and sensor logs to ensure ongoing safety.
+
+## Layout & Components
+
+- **Top (Fixed):** Navigation Bar
+  - Left: Back Icon (`<`)
+  - Title: "Activity History" (`{typography.body}`, `{colors.ink}`)
+  - Right: Calendar/Filter Icon
+
+- **Center (Scrollable List):** List Layout
+  - **Date Header:** "Today (Oct 27)" 
+    - Style: Background `{colors.canvas}`, Text (`{typography.caption}`, `{colors.mute}`), Left-aligned
+  - **List Items (Reverse chronological, 1px hairline dividers):**
+    - Item 1 (Emergency Event):
+      - Left Icon: 🚨 (Background `{colors.surface}`)
+      - Title: "Fall Detected - Living Room" (`{typography.body}`, `{colors.alert}`)
+      - Right Text: "3:45 PM" (`{typography.caption}`, `{colors.mute}`)
+    - Item 2 (Standard Activity):
+      - Left Icon: 🪑 
+      - Title: "Living Room" (`{typography.body}`, `{colors.ink}`)
+      - Right Text: "2:10 PM" (`{typography.caption}`, `{colors.mute}`)
+    - Item 3 (Standard Activity):
+      - Left Icon: 🍳
+      - Title: "Kitchen" (`{typography.body}`, `{colors.ink}`)
+      - Right Text: "10:30 AM" (`{typography.caption}`, `{colors.mute}`)
+
+- **Bottom Navigation (Fixed):** 
+  - Background: `{colors.surface}`, Top Border: 1px hairline
+  - 3 Tabs: "Home", "History (Active)", "Profile" (`{typography.caption}`)

@@ -1,0 +1,34 @@
+# Emergency Alert
+
+## Purpose
+A critical alert screen designed to instantly grab attention during an emergency (e.g., fall detection) and drive the user to take immediate action (Call 119).
+
+## Layout & Components
+
+- **Top (Alert Header):** 
+  - Background: `{colors.alert}` (Vivid Red `#D30005`)
+  - Title: "🚨 Emergency Alert" (White text)
+
+- **Hero Section (Critical Status):** 
+  - Main Text: "FALL DETECTED" (`{typography.display}`, `{colors.alert}`)
+  - Sub Text: "Location: Living Room | Time: 3:45 PM" (`{typography.body}`, `{colors.ink}`)
+  - Spacing: 1px hairline (`{colors.canvas}`) divider below
+
+- **Live Cam / Snapshot:** `status-card`
+  - Background: `{colors.surface}`, Radius: `{rounded.md}`
+  - Content: Snapshot image from the home camera (16:9 ratio)
+  - Image Overlay (Bottom-left): "🔴 Live Feed" text with a red dot
+
+- **Context Card:** `status-card`
+  - Title: "Status Analysis" (`{colors.alert}`)
+  - Description: "No movement detected for 2 minutes. Immediate check required." (`{typography.body}`)
+
+- **Bottom Action Area:** 
+  - **Action 1 (Primary):** `button-emergency`
+    - Style: Full-width Solid Button (`{rounded.full}`)
+    - Background: `{colors.alert}`
+    - Text: "119 Call Immediately" (White)
+  - **Action 2 (Secondary):** `button-secondary`
+    - Style: Full-width Outline Button (`{rounded.full}`)
+    - Border: 1px solid `{colors.mute}`
+    - Text: "Dismiss False Alarm" (`{colors.mute}`)

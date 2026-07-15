@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mother's Safety Monitor - Profile</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 패비콘 설정: 브라우저 탭에 나타날 사이트의 얼굴(아이콘)을 지정합니다. -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <!-- Tailwind Config mapped to Layer 1 (BASE) -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Pretendard', 'sans-serif'] },
+          colors: {
+            primary: '#005088',
+            safe: '#11CAA0',
+            alert: '#D30005',
+            canvas: '#F4F4F4',
+            surface: '#ffffff',
+            ink: '#1A1A1A',
+            mute: '#707072',
+          },
+          borderRadius: { md: '16px', full: '9999px' }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-200 flex justify-center items-center h-screen m-0">
+
+  <!-- Mobile App Container -->
+  <div class="relative w-full max-w-[400px] h-[800px] max-h-screen bg-canvas overflow-hidden shadow-2xl flex flex-col font-sans">
+    
+    <!-- Top Nav -->
+    <header class="h-[56px] bg-surface flex items-center justify-center px-4 border-b border-canvas shrink-0 z-20">
+      <h1 class="text-ink text-[16px] font-semibold">Profile</h1>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 overflow-y-auto pb-24 p-4 space-y-6">
+      
+      <!-- Profile Card -->
+      <section class="bg-surface rounded-md p-6 shadow-sm flex flex-col items-center text-center">
+        <div class="w-20 h-20 bg-gray-200 rounded-full flex items-center justify-center mb-3">
+          <!-- 로컬 icons.svg 파일에서 일반 유저 아이콘을 불러옵니다. -->
+          <svg class="w-10 h-10 text-mute stroke-current"><use href="/icons.svg#user" /></svg>
+        </div>
+        <h2 class="text-ink text-[20px] font-bold">Mother</h2>
+        <p class="text-mute text-[14px] mt-1">72 Years Old &nbsp;|&nbsp; 010-0000-0000</p>
+      </section>
+
+      <!-- Emergency Contacts -->
+      <section>
+        <h3 class="text-ink text-[16px] font-semibold mb-3 px-1">Emergency Contacts</h3>
+        <div class="bg-surface rounded-md shadow-sm overflow-hidden">
+          <ul class="flex flex-col">
+            <li class="flex items-center gap-4 p-4 border-b border-canvas">
+              <div class="w-10 h-10 bg-canvas rounded-full flex items-center justify-center shrink-0">
+                <!-- 로컬 icons.svg 파일에서 체크 마크가 포함된 유저 아이콘을 불러옵니다. -->
+                <svg class="w-5 h-5 text-primary stroke-current"><use href="/icons.svg#user-check" /></svg>
+              </div>
+              <div class="flex-1">
+                <p class="text-ink text-[16px] font-medium mb-0.5">Son (Primary)</p>
+                <p class="text-mute text-[12px]">010-1234-5678</p>
+              </div>
+            </li>
+            <li class="flex items-center gap-4 p-4">
+              <div class="w-10 h-10 bg-canvas rounded-full flex items-center justify-center shrink-0">
+                <!-- 로컬 icons.svg 파일에서 일반 유저 아이콘을 불러옵니다. -->
+                <svg class="w-5 h-5 text-mute stroke-current"><use href="/icons.svg#user" /></svg>
+              </div>
+              <div class="flex-1">
+                <p class="text-ink text-[16px] font-medium mb-0.5">Daughter</p>
+                <p class="text-mute text-[12px]">010-8765-4321</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- System Settings -->
+      <section>
+        <h3 class="text-ink text-[16px] font-semibold mb-3 px-1">System Settings</h3>
+        <div class="bg-surface rounded-md shadow-sm overflow-hidden">
+          <ul class="flex flex-col">
+            <li class="flex items-center justify-between p-4 border-b border-canvas">
+              <span class="text-ink text-[16px] font-medium">Fall Detection Alerts</span>
+              <!-- Toggle ON -->
+              <div class="w-12 h-6 bg-safe rounded-full relative cursor-pointer">
+                <div class="w-5 h-5 bg-white rounded-full absolute right-0.5 top-0.5 shadow"></div>
+              </div>
+            </li>
+            <li class="flex items-center justify-between p-4">
+              <span class="text-ink text-[16px] font-medium">Daily Activity Summary</span>
+              <!-- Toggle ON -->
+              <div class="w-12 h-6 bg-safe rounded-full relative cursor-pointer">
+                <div class="w-5 h-5 bg-white rounded-full absolute right-0.5 top-0.5 shadow"></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="absolute bottom-0 w-full h-[64px] bg-surface border-t border-canvas flex items-center justify-around z-30 px-2 pb-2">
+      <button class="flex flex-col items-center gap-1 text-mute pt-2 hover:text-primary transition-colors" onclick="window.location.href='index.html'">
+        <!-- 로컬 icons.svg 파일에서 홈 아이콘을 불러옵니다. -->
+        <svg class="w-5 h-5 stroke-current"><use href="/icons.svg#home" /></svg>
+        <span class="text-[12px]">Home</span>
+      </button>
+      <button class="flex flex-col items-center gap-1 text-mute pt-2 hover:text-primary transition-colors" onclick="window.location.href='history.html'">
+        <!-- 로컬 icons.svg 파일에서 시계 아이콘을 불러옵니다. -->
+        <svg class="w-5 h-5 stroke-current"><use href="/icons.svg#clock" /></svg>
+        <span class="text-[12px]">History</span>
+      </button>
+      <button class="flex flex-col items-center gap-1 text-safe pt-2">
+        <!-- 로컬 icons.svg 파일에서 유저 프로필 아이콘을 불러옵니다. -->
+        <svg class="w-5 h-5 stroke-current"><use href="/icons.svg#user" /></svg>
+        <span class="text-[12px] font-medium">Profile</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- 기존 feather.replace() 구문을 제거했습니다. (로컬 SVG 스프라이트 방식으로 변경 완료) -->
+</body>
+</html>

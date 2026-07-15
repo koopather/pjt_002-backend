@@ -1,0 +1,181 @@
+components(규칙서)
+BASE.md(설계 도면)
+pages(화면명세서)
+
+[Layer 1: Design System BASE]
+# Design System Analysis: Minimalist Safety Interface
+
+A calm, trust-first interface designed for extreme reliability. The system uses soft rounded geometry, a highly readable Pretendard typography scale, and a strictly controlled color palette to reduce anxiety and provide immediate clarity on safety statuses.
+
+## Colors
+
+### Brand & Status
+- **Primary Blue (`{colors.primary}` — `#005088`):** The core color for trust and stability. Used for primary CTAs and active states.
+- **Safe Teal (`{colors.safe}` — `#11CAA0`):** Used for "Safe" statuses, reassuring icons, and positive confirmations.
+- **Emergency Red (`{colors.alert}` — `#D30005`):** Strictly reserved for fall detection, critical alerts, and emergency calls. 
+
+### Surface
+- **Background (`{colors.canvas}` — `#F4F4F4`):** The neutral, soft app background that reduces eye strain.
+- **Surface White (`{colors.surface}` — `#ffffff`):** Pure white for content cards to make status information pop.
+
+### Text
+- **Ink (`{colors.ink}` — `#1A1A1A`):** Primary text for headlines and main status logs.
+- **Mute (`{colors.mute}` — `#707072`):** Secondary text for timestamps and minor metadata.
+
+## Typography
+
+### Font Family
+- **Pretendard:** The single, universal font family for the entire app. Highly legible and clean.
+
+### Hierarchy
+- `{typography.display}` — 24px-32px, SemiBold (For primary safety status, e.g., "SAFE", "FALL DETECTED")
+- `{typography.body}` — 16px, Regular (For general logs and activity)
+- `{typography.caption}` — 12px, Regular (For timestamps and minor metadata)
+
+## Layout & Shapes
+
+### Spacing System
+- **Base unit:** 8px scale (`4px`, `8px`, `16px`, `24px`, `48px`).
+
+### Border Radius Scale (Soft & Calming Geometry)
+- `{rounded.md}` — 16px (Used for all Content Cards and Modals to provide a soft, safe feel).
+- `{rounded.full}` — 9999px (Used for all Button CTAs to make them perfectly pill-shaped and easy to tap).
+
+## Components
+
+### Buttons
+- **`button-primary`:** Background `{colors.primary}`, Text White, `{rounded.full}`. The single main action per screen.
+- **`button-emergency`:** Background `{colors.alert}`, Text White, `{rounded.full}`. Only appears during an active emergency.
+- **`button-secondary`:** Outline only (1px solid `{colors.mute}`), Text `{colors.ink}`, `{rounded.full}`. For secondary actions like 'Dismiss'.
+
+### Cards
+- **`status-card`:** Background `{colors.surface}`, rounded `{rounded.md}`, sits on `{colors.canvas}`. Used to group information clearly (e.g., Camera Log, Current Status).
+
+[Layer 2: Components Rules]
+(여기에 button.md, input.md, modal.md, navigation.md 파일의 내용을 이어서 모두 붙여넣으세요)
+# Button Components
+
+## Overview
+All buttons in the Mother's Safety Monitor app must follow a highly rounded pill shape (`{rounded.full}`) to ensure a soft, approachable, and easy-to-tap interface.
+
+## Hierarchy & Variants
+
+### 1. Primary Button (`button-primary`)
+- **Use:** The single most important action on a screen.
+- **Style:** Solid background `{colors.primary}`, Text White.
+- **Shape:** `{rounded.full}` (9999px radius).
+- **Size:** 48px height minimum for accessibility.
+
+### 2. Emergency Button (`button-emergency`)
+- **Use:** Only for critical alerts (e.g., Calling 119).
+- **Style:** Solid background `{colors.alert}` (Vivid Red), Text White.
+- **Shape:** `{rounded.full}`.
+
+### 3. Secondary Button (`button-secondary`)
+- **Use:** Alternative actions (e.g., Dismiss, Cancel).
+- **Style:** Transparent background, 1px solid border `{colors.mute}`. Text `{colors.ink}` or `{colors.mute}`.
+- **Shape:** `{rounded.full}`.
+
+### 4. Tertiary Button (`button-text`)
+- **Use:** Low-priority actions that shouldn't disrupt the flow (e.g., Notify neighbors, Help).
+- **Style:** Text only, underline on active. No background, no border. Text `{colors.mute}`.
+# Input Components
+
+## Overview
+Inputs must minimize cognitive load for the user. Avoid complex typing and utilize selection-based inputs (Radio/Dropdown) wherever possible to speed up interactions.
+
+## Variants
+
+### 1. Text Input (`input-text`)
+- **Use:** For short text entry (e.g., Mother's name, Emergency contact).
+- **Style:** Background `{colors.surface}`, 1px solid border `{colors.mute}`.
+- **Shape:** `{rounded.md}` (16px) for a soft, approachable feel.
+- **Height:** 48px minimum to ensure a large touch target.
+- **Typography:** `{typography.body}` for input text, `{typography.caption}` for the label above.
+- **Focus State:** Border thickness increases to 2px using `{colors.primary}`.
+
+### 2. Selection (Radio & Checkbox)
+- **Radio Button:** Use for single choices (1-4 options).
+- **Checkbox:** Use for multiple choices.
+- **Active State:** The selected element fills with `{colors.primary}` to clearly indicate activation.
+# Modal & Dialog Components
+
+## Overview
+Used for critical confirmations (e.g., "Are you sure you want to dismiss this alert?") or detailed settings without leaving the current screen context.
+
+## Variants
+
+### 1. Standard Dialog (`modal-center`)
+- **Use:** Centered alert or confirmation messages.
+- **Background:** `{colors.surface}` (Pure White).
+- **Shape:** `{rounded.md}` (16px).
+- **Scrim (Backdrop):** Black with 40% opacity to dim the background screen.
+- **Layout:** 
+  - Title (`{typography.display}`)
+  - Body message (`{typography.body}`)
+  - Action Row: Horizontal layout. Secondary Button on the left (Cancel), Primary/Emergency Button on the right (Confirm).
+
+### 2. Bottom Sheet (`modal-bottom`)
+- **Use:** For complex settings or filtering (e.g., filtering Activity History).
+- **Shape:** `{rounded.md}` on the top-left and top-right corners only.
+- **Animation:** Slides up from the bottom of the screen.
+# Navigation Components
+
+## Overview
+Consistent global navigation structures to keep the user oriented and provide a sense of stability.
+
+## Variants
+
+### 1. Top Navigation Bar (`nav-top`)
+- **Height:** 56px.
+- **Background:** `{colors.surface}` (or `{colors.alert}` during emergencies).
+- **Layout:** 
+  - Left: Back Icon (`<`) if applicable.
+  - Center: Screen Title (`{typography.body}`, `{colors.ink}`, SemiBold).
+  - Right: Contextual Action (e.g., Settings Gear Icon or Calendar Icon).
+- **Border:** 1px `{colors.canvas}` bottom hairline separator.
+
+### 2. Bottom Navigation (`nav-bottom`)
+- **Height:** 64px.
+- **Background:** `{colors.surface}`.
+- **Border:** 1px `{colors.canvas}` top hairline separator.
+- **Items:** 3 primary tabs (Home, History, Profile).
+- **Active State:** Icon and text use `{colors.safe}` or `{colors.primary}`.
+- **Inactive State:** Icon and text use `{colors.mute}`.
+[Layer 3: Target Screen Spec]
+# Main Dashboard
+
+## Purpose
+A main screen designed to immediately alleviate anxiety by providing visual reassurance of the mother's safety, along with a quick action button for calling.
+
+## Layout & Components
+
+- **Top (Fixed):** Navigation Bar
+  - Title: "Mother's Home" (`{typography.body}`, `{colors.ink}`)
+  - Right: Settings (Gear) Icon
+
+- **Hero Section:** Image Card with Overlay Badge
+  - Image: A warm, cozy living room photo (16:9 ratio, `{rounded.md}`)
+  - Overlay Badge (Bottom-left over the image): 
+    - Background: `{colors.surface}`, Text: "🟢 Live Monitoring" (`{typography.caption}`)
+    - Style: Pill shape (`{rounded.full}`)
+
+- **Status Highlight:** 
+  - Main Text: "SAFE" (`{typography.display}`, `{colors.safe}`)
+  - Sub Text: "Last Activity: Living Room (2 mins ago)" (`{typography.caption}`, `{colors.mute}`)
+  - Spacing: 1px hairline (`{colors.canvas}`) divider below the text
+
+- **Activity List:** List Layout
+  - Section Title: "Today's Activity" (`{typography.body}`, `{colors.ink}`)
+  - List Items (with left icons and 1px hairline dividers):
+    - "[Refrigerator Icon] Kitchen - 10:30 AM" 
+    - "[Bed Icon] Bedroom - 09:15 AM"
+
+- **Floating Action Button (FAB - Bottom Right Fixed):**
+  - Shape: `{rounded.full}`, Drop shadow applied
+  - Background: `{colors.safe}`
+  - Icon: Phone Icon (Call Mother)
+
+- **Bottom Navigation (Fixed):** 
+  - Background: `{colors.surface}`, Top Border: 1px hairline
+  - 3 Tabs: "Home (Active)", "History", "Profile" (`{typography.caption}`)

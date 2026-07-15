@@ -1,0 +1,29 @@
+# Profile & Settings
+
+## Purpose
+To manage the mother's personal information, emergency contacts, and app preferences in a clear, accessible layout.
+
+## Layout & Components
+
+- **Top (Fixed):** Navigation Bar
+  - Center: Screen Title "Profile" (`{typography.body}`, `{colors.ink}`, SemiBold).
+
+- **Profile Card:** `status-card`
+  - Avatar: A large circular icon or placeholder image (`{rounded.full}`).
+  - Info: Name ("Mother"), Age ("72 Years Old"), Primary Phone Number.
+  - Layout: Centered alignment for a welcoming feel.
+
+- **Emergency Contacts:** List Layout
+  - Section Title: "Emergency Contacts" (`{typography.body}`, `{colors.ink}`)
+  - List Items (with left icons and 1px hairline dividers):
+    - "[User Icon] Son (Primary) - 010-1234-5678"
+    - "[User Icon] Daughter - 010-8765-4321"
+
+- **Settings:** List Layout
+  - Section Title: "System Settings"
+  - Items (with right-aligned toggle switches):
+    - "Fall Detection Alerts" (Toggle ON - uses `{colors.safe}`)
+    - "Daily Activity Summary" (Toggle ON - uses `{colors.safe}`)
+
+- **Bottom Navigation (Fixed):** 
+  - 3 Tabs: "Home", "History", "Profile (Active)" (`{typography.caption}`)

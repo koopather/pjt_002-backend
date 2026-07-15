@@ -1,0 +1,6 @@
+fastapi==0.109.0         # 파이썬 초고속 웹 API 프레임워크 (한국어 주석)
+uvicorn[standard]==0.27.0 # ASGI 웹 서버 (FastAPI를 구동하는 기저 엔진) (한국어 주석)
+sqlalchemy==2.0.25        # 데이터베이스 동시통역용 ORM 라이브러리 (한국어 주석)
+psycopg2-binary==2.9.9    # PostgreSQL DB용 기본 접속 드라이버 (한국어 주석)
+pydantic==2.5.3           # 데이터 구조 검증 및 스캐너 라이브러리 (한국어 주석)
+python-dotenv==1.0.1      # 환경 변수 로더 파일 라이브러리 (한국어 주석)
