@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException, status, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Request, Depends, HTTPException, status, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles # 정적 파일 제공 모듈 임포트 (한국어 주석)
 from fastapi.responses import HTMLResponse # Antigravity: HTML 응답 제공을 위한 모듈 임포트 (한국어 주석)
@@ -335,8 +335,8 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 # =================================================================
 # 2.1. 실시간 안전 상태 조회 API (Get Safety Status)
 # =================================================================
-@app.get("/api/v1/dashboard/safety-status", response_model=schemas.SafetyStatusResponse)
-def get_safety_status(subject_id: int = 1, db: Session = Depends(get_db)):
+@app.get("/api/v1/dashboard/safety-status")
+def get_safety_status(request: Request, subject_id: int = 1, db: Session = Depends(get_db)):
     try:
         # 분리된 safety_statuses 테이블과 monitored_subjects 테이블을 JOIN하여 대상자의 최종 상태를 합쳐 옵니다. (한국어 주석)
         query = """
@@ -359,6 +359,135 @@ def get_safety_status(subject_id: int = 1, db: Session = Depends(get_db)):
         
         if not result:
             raise HTTPException(status_code=404, detail="대상자를 찾을 수 없습니다.")
+            
+        # 💡 Antigravity: 콘텐츠 협상(Content Negotiation) 기법 적용
+        # 브라우저 직접 접속(Accept에 text/html 포함) 시 예쁜 UI 카드를 전송하고,
+        # 프론트엔드 API 호출(JSON) 시 기존 데이터를 그대로 전송합니다. (한국어 주석)
+        accept_header = request.headers.get("accept", "")
+        if "text/html" in accept_header:
+            # 안전 등급별 테마 설정 (한국어 주석)
+            status_theme = {
+                "SAFE": {"color": "#10b981", "bg": "rgba(16, 185, 129, 0.1)", "text": "정상 SAFE", "icon": "🚶"},
+                "DANGER": {"color": "#ef4444", "bg": "rgba(239, 68, 68, 0.15)", "text": "위험 DANGER", "icon": "🚨"}
+            }.get(result["status"], {"color": "#3b82f6", "bg": "rgba(59, 130, 246, 0.1)", "text": "확인 필요", "icon": "❓"})
+
+            html_content = f"""
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>{result["name"]} 어르신 안전 상태</title>
+                <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+                <style>
+                    body {{
+                        font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+                        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+                        color: #f8fafc;
+                        min-height: 100vh;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        margin: 0;
+                        padding: 20px;
+                    }}
+                    .card {{
+                        width: 100%;
+                        max-width: 450px;
+                        background: rgba(30, 41, 59, 0.6);
+                        backdrop-filter: blur(12px);
+                        border: 1px solid rgba(255, 255, 255, 0.08);
+                        border-radius: 24px;
+                        padding: 30px;
+                        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+                        text-align: center;
+                    }}
+                    .profile-img {{
+                        width: 120px;
+                        height: 120px;
+                        border-radius: 50%;
+                        border: 3px solid {status_theme["color"]};
+                        object-fit: cover;
+                        margin-bottom: 20px;
+                        box-shadow: 0 0 20px {status_theme["color"]}44;
+                    }}
+                    h2 {{ font-size: 1.8rem; margin-bottom: 5px; }}
+                    .med-condition {{ color: #94a3b8; font-size: 0.9rem; margin-bottom: 25px; }}
+                    .status-badge {{
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                        background: {status_theme["bg"]};
+                        border: 1px solid {status_theme["color"]}33;
+                        color: {status_theme["color"]};
+                        padding: 8px 20px;
+                        border-radius: 50px;
+                        font-weight: 700;
+                        font-size: 1rem;
+                        margin-bottom: 25px;
+                    }}
+                    .info-grid {{
+                        display: grid;
+                        grid-template-columns: repeat(2, 1fr);
+                        gap: 15px;
+                        text-align: left;
+                        margin-bottom: 25px;
+                    }}
+                    .info-item {{
+                        background: rgba(15, 23, 42, 0.3);
+                        padding: 12px;
+                        border-radius: 12px;
+                    }}
+                    .info-label {{ font-size: 0.75rem; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; }}
+                    .info-value {{ font-size: 0.95rem; font-weight: 600; }}
+                    .back-btn {{
+                        display: inline-block;
+                        width: 100%;
+                        background: rgba(255, 255, 255, 0.05);
+                        border: 1px solid rgba(255, 255, 255, 0.08);
+                        color: #f8fafc;
+                        text-decoration: none;
+                        padding: 12px;
+                        border-radius: 12px;
+                        font-weight: 600;
+                        text-align: center;
+                        transition: all 0.2s;
+                    }}
+                    .back-btn:hover {{ background: rgba(255, 255, 255, 0.1); }}
+                </style>
+            </head>
+            <body>
+                <div class="card">
+                    <img class="profile-img" src="{result["profileImageUrl"]}" alt="프로필">
+                    <h2>{result["name"]} 어르신</h2>
+                    <div class="med-condition">🩺 질환 정보: {result["medicalConditions"]}</div>
+                    
+                    <div class="status-badge">
+                        <span>{status_theme["icon"]}</span>
+                        <span>{status_theme["text"]}</span>
+                    </div>
+                    
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">마지막 탐지 위치</div>
+                            <div class="info-value">{result["location"]}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">마지막 감지 시간</div>
+                            <div class="info-value">{result["minutesAgo"]}분 전</div>
+                        </div>
+                        <div class="info-item" style="grid-column: span 2;">
+                            <div class="info-label">거주지 주소</div>
+                            <div class="info-value">{result["address"]}</div>
+                        </div>
+                    </div>
+                    
+                    <a href="/" class="back-btn">← 백엔드 메인으로 돌아가기</a>
+                </div>
+            </body>
+            </html>
+            """
+            return HTMLResponse(content=html_content, status_code=200)
             
         return result
     except Exception as e:
@@ -428,8 +557,8 @@ def set_fall_detection(payload: schemas.FallDetectionRequest, subject_id: int = 
 # =================================================================
 # 2.3. 오늘 하루 활동 로그 목록 조회 API (Get Activity Log)
 # =================================================================
-@app.get("/api/v1/dashboard/activity-logs", response_model=List[schemas.ActivityLogResponse])
-def get_activity_logs(subject_id: int = 1, db: Session = Depends(get_db)):
+@app.get("/api/v1/dashboard/activity-logs")
+def get_activity_logs(request: Request, subject_id: int = 1, db: Session = Depends(get_db)):
     try:
         query = """
             SELECT 
@@ -442,6 +571,138 @@ def get_activity_logs(subject_id: int = 1, db: Session = Depends(get_db)):
             ORDER BY detected_at DESC;
         """
         results = db.execute(text(query), {"subject_id": subject_id}).mappings().all()
+        
+        # 💡 Antigravity: 콘텐츠 협상(Content Negotiation) 기법 적용
+        # 브라우저 직접 접속(Accept에 text/html 포함) 시 예쁜 타임라인을 전송하고,
+        # 프론트엔드 API 호출(JSON) 시 기존 데이터를 그대로 전송합니다. (한국어 주석)
+        accept_header = request.headers.get("accept", "")
+        if "text/html" in accept_header:
+            timeline_items_html = ""
+            for idx, item in enumerate(results):
+                badge_color = "#ef4444" if item["icon"] == "🚨" else "#3b82f6"
+                timeline_items_html += f"""
+                <div class="timeline-item">
+                    <div class="timeline-badge" style="background: {badge_color}; box-shadow: 0 0 10px {badge_color}55;">{item["icon"]}</div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <span class="room-name">{item["room"]}</span>
+                            <span class="time-stamp">{item["time"]}</span>
+                        </div>
+                        <div class="desc">{item["room"]}에서 활동이 안전하게 감지되었습니다.</div>
+                    </div>
+                </div>
+                """
+                
+            html_content = f"""
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>어머님 활동 타임라인</title>
+                <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+                <style>
+                    body {{
+                        font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+                        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+                        color: #f8fafc;
+                        min-height: 100vh;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        margin: 0;
+                        padding: 20px;
+                    }}
+                    .card {{
+                        width: 100%;
+                        max-width: 480px;
+                        background: rgba(30, 41, 59, 0.6);
+                        backdrop-filter: blur(12px);
+                        border: 1px solid rgba(255, 255, 255, 0.08);
+                        border-radius: 24px;
+                        padding: 30px;
+                        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+                    }}
+                    h2 {{ text-align: center; font-size: 1.8rem; margin-bottom: 25px; }}
+                    .timeline {{
+                        position: relative;
+                        margin: 0 auto;
+                        padding-left: 20px;
+                    }}
+                    .timeline::before {{
+                        content: '';
+                        position: absolute;
+                        top: 5px;
+                        left: 28px;
+                        width: 2px;
+                        height: calc(100% - 20px);
+                        background: rgba(255, 255, 255, 0.1);
+                    }}
+                    .timeline-item {{
+                        position: relative;
+                        display: flex;
+                        gap: 20px;
+                        margin-bottom: 25px;
+                    }}
+                    .timeline-badge {{
+                        width: 20px;
+                        height: 20px;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 0.9rem;
+                        z-index: 2;
+                        margin-left: 9px;
+                        background: #3b82f6;
+                        padding: 10px;
+                    }}
+                    .timeline-content {{
+                        flex: 1;
+                        background: rgba(15, 23, 42, 0.35);
+                        padding: 14px 18px;
+                        border-radius: 14px;
+                        border: 1px solid rgba(255, 255, 255, 0.02);
+                    }}
+                    .timeline-header {{
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 6px;
+                    }}
+                    .room-name {{ font-weight: 700; font-size: 1rem; }}
+                    .time-stamp {{ font-size: 0.75rem; color: #94a3b8; }}
+                    .desc {{ font-size: 0.85rem; color: #94a3b8; font-weight: 300; }}
+                    .back-btn {{
+                        display: inline-block;
+                        width: 100%;
+                        background: rgba(255, 255, 255, 0.05);
+                        border: 1px solid rgba(255, 255, 255, 0.08);
+                        color: #f8fafc;
+                        text-decoration: none;
+                        padding: 12px;
+                        border-radius: 12px;
+                        font-weight: 600;
+                        text-align: center;
+                        transition: all 0.2s;
+                        margin-top: 15px;
+                    }}
+                    .back-btn:hover {{ background: rgba(255, 255, 255, 0.1); }}
+                </style>
+            </head>
+            <body>
+                <div class="card">
+                    <h2>🚶 실시간 활동 발자취 로그</h2>
+                    <div class="timeline">
+                        {timeline_items_html}
+                    </div>
+                    <a href="/" class="back-btn">← 백엔드 메인으로 돌아가기</a>
+                </div>
+            </body>
+            </html>
+            """
+            return HTMLResponse(content=html_content, status_code=200)
+            
         return results
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"서버 에러가 발생했습니다: {str(e)}")
