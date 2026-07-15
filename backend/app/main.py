@@ -29,7 +29,11 @@ app = FastAPI(
 # CORS 설정: 프론트엔드 개발 서버의 접근을 허용합니다. (한국어 주석)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # 실습 목적으로 모든 도메인에서의 접속을 허용합니다. (한국어 주석)
+    # Antigravity: CORS 에러 해결을 위해 allow_credentials=True 시 와일드카드(*) 대신 구체적인 프론트엔드 주소를 명시합니다. (한국어 주석)
+    allow_origins=[
+        "http://localhost:5174",
+        "http://localhost:5173"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
