@@ -828,6 +828,39 @@ def create_device(payload: schemas.DeviceCreateRequest, subject_id: int = 1, db:
 
 
 # =================================================================
+# 2.4.2. [시각적 흔적] PWA 푸시 알림 디바이스 토큰 등록 API (Post Device Token)
+# =================================================================
+@app.post("/api/v1/devices/token", status_code=status.HTTP_200_OK)
+async def register_device_token(request: Request, subject_id: int = 1):
+    """
+    [시각적 흔적 - PWA 디바이스 토큰 등록 엔드포인트 추가 완료]
+    프론트엔드로부터 전달받은 PWA 브라우저 푸시 토큰(Subscription JSON)을 수신하여
+    서버 콘솔에 로깅하고 가상 성공 응답을 반환합니다. (한국어 주석)
+    """
+    try:
+        payload = await request.json()
+        subscription = payload.get("subscription")
+        
+        # 💡 [Real-World Analogy (실생활 비유)]
+        # 손님(프론트엔드)이 알려준 '우편 주소 카드(Subscription)'를 가게 장부(로그)에 기록해두는 절차입니다.
+        # 나중에 알림이 발송될 때 이 주소 카드를 가져와 배달원에게 전달하게 됩니다.
+        
+        print("\n" + "="*60)
+        print(f"📡 [PWA Device Token Registered] 대상자 ID: {subject_id}")
+        print(f"🔑 Subscription JSON:")
+        print(json.dumps(subscription, indent=2))
+        print("="*60 + "\n")
+        
+        return {
+            "success": True,
+            "message": f"대상자 {subject_id}번 기기의 PWA 알림 디바이스 토큰이 서버에 정상 등록되었습니다."
+        }
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"디바이스 토큰 수신 및 분석 실패: {str(e)}")
+
+
+
+# =================================================================
 # 2.5. 주간 활동 리포트 조회 API (Get Weekly Report)
 # =================================================================
 @app.get("/api/v1/reports/weekly", response_model=schemas.WeeklyReportResponse)
