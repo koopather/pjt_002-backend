@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "room": "Kitchen",
+    "time": "10:30 AM",
+    "icon": "🧊"
+  },
+  {
+    "id": 2,
+    "room": "Bedroom",
+    "time": "09:15 AM",
+    "icon": "🛏️"
+  }
+]

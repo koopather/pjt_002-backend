@@ -1,0 +1,18 @@
+{
+  "short_name": "Safety Monitor",
+  "name": "Mother's Safety Monitor PWA",
+  "description": "어머님의 실시간 안전을 지키고 비상시 알림을 수신하는 모니터링 시스템",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0f172a",
+  "theme_color": "#1e1b4b",
+  "display": "standalone",
+  "orientation": "portrait"
+}

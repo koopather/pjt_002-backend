@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mother's Safety Monitor - DB ERD Interactive Spec</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.tailwindcss.com/orioncactus/pretendard/dist/web/static/pretendard.min.css" />
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Mermaid.js CDN (텍스트 다이어그램 렌더링용) -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+  <script>
+    // Tailwind 설정 적용 (디자인 시스템 정의)
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'sans-serif'],
+          },
+          colors: {
+            primary: '#005088',
+            safe: '#11CAA0',
+            alert: '#D30005',
+            canvas: '#F8FAFC',
+            surface: '#ffffff',
+            ink: '#0F172A',
+            mute: '#64748B',
+          }
+        }
+      }
+    }
+
+    // Mermaid 초기화 설정
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'neutral',
+      securityLevel: 'loose',
+      er: {
+        useMaxWidth: true
+      }
+    });
+  </script>
+  
+  <style>
+    /* 미세 바운스 및 스크롤바 세련된 정렬 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-sans min-h-screen flex flex-col">
+
+  <!-- 네비게이션 헤더 -->
+  <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center shadow-lg shadow-primary/20">
+          <i data-lucide="database" class="w-4 h-4 text-white"></i>
+        </div>
+        <span class="font-extrabold text-[16px] tracking-tight">Mother's Safety Monitor</span>
+        <span class="text-xs font-semibold px-2 py-1 bg-slate-100 text-mute rounded-full border border-slate-200">DB Schema Spec</span>
+      </div>
+      
+      <div class="flex items-center gap-4 text-xs text-mute font-medium">
+        <span>최종 업데이트: 2026-07-13</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 영역 -->
+  <main class="max-w-7xl mx-auto px-6 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <!-- 좌측 정보 및 아코디언 테이블 상세 리스트 (5칸) -->
+    <div class="lg:col-span-5 flex flex-col gap-6">
+      
+      <!-- 소개 카드 및 교육 가이드 -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-ink mb-2">💡 초보자용 기술 용어 비유</h2>
+        <div class="space-y-3 mt-4 text-sm">
+          <div class="flex gap-3">
+            <span class="text-lg">🗺️</span>
+            <p class="text-slate-600"><strong class="text-ink">ERD</strong>: 아파트 단지의 <strong>'입주 배치도'</strong>입니다. 정보가 들어갈 서랍장과 연결된 구조를 도식화한 지도입니다.</p>
+          </div>
+          <div class="flex gap-3">
+            <span class="text-lg">🔑</span>
+            <p class="text-slate-600"><strong class="text-ink">Primary Key (PK)</strong>: 개별 데이터를 콕 집어낼 수 있는 유일한 <strong>'출입 카드키'</strong>입니다.</p>
+          </div>
+          <div class="flex gap-3">
+            <span class="text-lg">🔗</span>
+            <p class="text-slate-600"><strong class="text-ink">Foreign Key (FK)</strong>: 옆 테이블로 건너가는 <strong>'비밀 연결 통로'</strong>입니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 테이블 목록 스키마 카드 -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+        <div class="flex justify-between items-center">
+          <h2 class="text-lg font-bold text-ink">📋 테이블 상세 정보</h2>
+          <span class="text-xs bg-primary/10 text-primary font-bold px-2 py-0.5 rounded-full">8개 테이블</span>
+        </div>
+        
+        <div class="space-y-3 overflow-y-auto max-h-[500px] pr-1">
+          <!-- monitored_subjects -->
+          <div class="border border-slate-100 rounded-xl hover:border-slate-300 transition-colors p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-primary">monitored_subjects</span>
+              <span class="text-[10px] text-mute font-medium bg-slate-100 px-2 py-0.5 rounded-md">보호 대상자 정보</span>
+            </div>
+            <p class="text-xs text-mute mb-3">안심 모니터링을 받는 부모님의 인적 사항 및 보호자 번호 보관</p>
+            <div class="text-[11px] text-slate-500 space-y-1 bg-slate-50 p-2 rounded-lg">
+              <div>🔑 <strong class="text-slate-700">id</strong> (INT, PK) - 고유 일련번호</div>
+              <div>💬 <strong class="text-slate-700">name</strong> (VARCHAR) - 성함</div>
+              <div>📞 <strong class="text-slate-700">guardian_phone</strong> (VARCHAR) - 보호자 연락처</div>
+              <div>🖼️ <strong class="text-slate-700">profile_image_url</strong> (VARCHAR) - 부모님 사진 URL</div>
+              <div>📍 <strong class="text-slate-700">latitude</strong> (DECIMAL) - 자택 위도 GPS</div>
+              <div>📍 <strong class="text-slate-700">longitude</strong> (DECIMAL) - 자택 경도 GPS</div>
+              <div>🏥 <strong class="text-slate-700">medical_conditions</strong> (VARCHAR) - 기저질환 정보</div>
+            </div>
+          </div>
+
+          <!-- safety_statuses -->
+          <div class="border border-slate-100 rounded-xl hover:border-slate-300 transition-colors p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-primary">safety_statuses</span>
+              <span class="text-[10px] text-mute font-medium bg-slate-100 px-2 py-0.5 rounded-md">실시간 안전 상태</span>
+            </div>
+            <p class="text-xs text-mute mb-3">대상자의 현재 안전 및 활동 장소 상태 실시간 동기화</p>
+            <div class="text-[11px] text-slate-500 space-y-1 bg-slate-50 p-2 rounded-lg">
+              <div>🔑 <strong class="text-slate-700">id</strong> (INT, PK)</div>
+              <div>🔗 <strong class="text-slate-700">subject_id</strong> (INT, FK) - 대상자 1:1 연결</div>
+              <div>🚨 <strong class="text-slate-700">status</strong> (VARCHAR) - SAFE / DANGER</div>
+              <div>📍 <strong class="text-slate-700">last_active_location</strong> (VARCHAR) - 최근 위치</div>
+            </div>
+          </div>
+
+          <!-- activity_logs -->
+          <div class="border border-slate-100 rounded-xl hover:border-slate-300 transition-colors p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-primary">activity_logs</span>
+              <span class="text-[10px] text-mute font-medium bg-slate-100 px-2 py-0.5 rounded-md">이동 활동 로그</span>
+            </div>
+            <p class="text-xs text-mute mb-3">집 안 구역별 이동 동선 기록</p>
+            <div class="text-[11px] text-slate-500 space-y-1 bg-slate-50 p-2 rounded-lg">
+              <div>🔑 <strong class="text-slate-700">id</strong> (INT, PK)</div>
+              <div>🔗 <strong class="text-slate-700">subject_id</strong> (INT, FK) - 대상자 연결</div>
+              <div>🚪 <strong class="text-slate-700">room</strong> (VARCHAR) - 감지 공간 명칭</div>
+              <div>🕒 <strong class="text-slate-700">detected_at</strong> (TIMESTAMP) - 감지 시간</div>
+            </div>
+          </div>
+
+          <!-- devices -->
+          <div class="border border-slate-100 rounded-xl hover:border-slate-300 transition-colors p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-primary">devices</span>
+              <span class="text-[10px] text-mute font-medium bg-slate-100 px-2 py-0.5 rounded-md">기기 관리</span>
+            </div>
+            <p class="text-xs text-mute mb-3">WiFi 공유기 및 CSI/UWB 센서 장치 상태 정보</p>
+            <div class="text-[11px] text-slate-500 space-y-1 bg-slate-50 p-2 rounded-lg">
+              <div>🔑 <strong class="text-slate-700">id</strong> (INT, PK)</div>
+              <div>🔗 <strong class="text-slate-700">subject_id</strong> (INT, FK) - 대상자 연결</div>
+              <div>📡 <strong class="text-slate-700">type</strong> (VARCHAR) - 공유기/센서 여부</div>
+              <div>🔋 <strong class="text-slate-700">battery_level</strong> (INT) - 배터리 %</div>
+            </div>
+          </div>
+
+          <!-- sensor_events -->
+          <div class="border border-slate-100 rounded-xl hover:border-slate-300 transition-colors p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-primary">sensor_events</span>
+              <span class="text-[10px] text-mute font-medium bg-slate-100 px-2 py-0.5 rounded-md">센서 원시 정보</span>
+            </div>
+            <p class="text-xs text-mute mb-3">하드웨어 단에서 수집해 보내오는 이상 신호 로우 레코드</p>
+            <div class="text-[11px] text-slate-500 space-y-1 bg-slate-50 p-2 rounded-lg">
+              <div>🔑 <strong class="text-slate-700">id</strong> (INT, PK)</div>
+              <div>🔗 <strong class="text-slate-700">device_id</strong> (INT, FK) - 센서 기기 ID 연결</div>
+              <div>🚨 <strong class="text-slate-700">detected_status</strong> (VARCHAR) - SAFE / DANGER</div>
+            </div>
+          </div>
+
+          <!-- emergency_notifications -->
+          <div class="border border-slate-100 rounded-xl hover:border-slate-300 transition-colors p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-primary">emergency_notifications</span>
+              <span class="text-[10px] text-mute font-medium bg-slate-100 px-2 py-0.5 rounded-md">SMS/전화 발송 내역</span>
+            </div>
+            <p class="text-xs text-mute mb-3">보호자에게 전송된 실제 Twilio 발송 일지 기록</p>
+            <div class="text-[11px] text-slate-500 space-y-1 bg-slate-50 p-2 rounded-lg">
+              <div>🔑 <strong class="text-slate-700">id</strong> (INT, PK)</div>
+              <div>🔗 <strong class="text-slate-700">subject_id</strong> (INT, FK) - 대상자 연결</div>
+              <div>💬 <strong class="text-slate-700">notification_type</strong> (VARCHAR) - SMS / VOICE</div>
+              <div>📬 <strong class="text-slate-700">status</strong> (VARCHAR) - SUCCESS / FAILED</div>
+            </div>
+          </div>
+
+          <!-- weekly_reports -->
+          <div class="border border-slate-100 rounded-xl hover:border-slate-300 transition-colors p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-primary">weekly_reports</span>
+              <span class="text-[10px] text-mute font-medium bg-slate-100 px-2 py-0.5 rounded-md">주간 통계 리포트</span>
+            </div>
+            <p class="text-xs text-mute mb-3">주간 평균 수면 및 화장실 방문 수치 요약 분석</p>
+            <div class="text-[11px] text-slate-500 space-y-1 bg-slate-50 p-2 rounded-lg">
+              <div>🔑 <strong class="text-slate-700">id</strong> (INT, PK)</div>
+              <div>🔗 <strong class="text-slate-700">subject_id</strong> (INT, FK) - 대상자 연결</div>
+              <div>💤 <strong class="text-slate-700">average_sleep_minutes</strong> (INT) - 수면 시간</div>
+              <div>🚽 <strong class="text-slate-700">average_toilet_frequency</strong> (INT) - 화장실 이용 횟수</div>
+              <div>📊 <strong class="text-slate-700">activity_level_status</strong> (VARCHAR) - 활동성 등급 필터</div>
+              <div>💡 <strong class="text-slate-700">recommendation_text</strong> (TEXT) - AI 생활 분석 가이드</div>
+              <div>📈 <strong class="text-slate-700">activity_graph_url</strong> (VARCHAR) - 통계 그래프 이미지 주소</div>
+            </div>
+          </div>
+
+          <!-- push_subscriptions -->
+          <div class="border border-slate-100 rounded-xl hover:border-slate-300 transition-colors p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-primary">push_subscriptions</span>
+              <span class="text-[10px] text-mute font-medium bg-slate-100 px-2 py-0.5 rounded-md">PWA 알림 토큰</span>
+            </div>
+            <p class="text-xs text-mute mb-3">PWA 웹 앱을 통해 획득한 고유 알림 디바이스 토큰 목록</p>
+            <div class="text-[11px] text-slate-500 space-y-1 bg-slate-50 p-2 rounded-lg">
+              <div>🔑 <strong class="text-slate-700">id</strong> (INT, PK) - 고유 일련번호</div>
+              <div>🔗 <strong class="text-slate-700">subject_id</strong> (INT, FK) - 대상자 연결</div>
+              <div>🔗 <strong class="text-slate-700">endpoint</strong> (TEXT, UNIQUE) - 푸시 수신 주소</div>
+              <div>🔑 <strong class="text-slate-700">p256dh</strong> (VARCHAR) - 암호화 자물쇠 키</div>
+              <div>🔑 <strong class="text-slate-700">auth</strong> (VARCHAR) - 인증 보안 비밀키</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 우측 대형 ERD 다이어그램 렌더링 캔버스 (7칸) -->
+    <div class="lg:col-span-7 flex flex-col gap-6">
+      
+      <!-- 다이어그램 카드 -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex-1 flex flex-col">
+        <div class="flex justify-between items-center mb-6">
+          <div>
+            <h2 class="text-lg font-bold text-ink flex items-center gap-2">
+              <i data-lucide="network" class="w-5 h-5 text-primary"></i>
+              DB ERD 구조도
+            </h2>
+            <p class="text-xs text-mute mt-1">테이블 간의 관계 선을 따라 마우스를 올리거나 확인해 보세요.</p>
+          </div>
+          
+          <button onclick="window.location.reload();" class="p-2 border border-slate-200 hover:bg-slate-50 active:scale-95 transition-transform rounded-lg" title="다이어그램 새로고침">
+            <i data-lucide="refresh-cw" class="w-4 h-4 text-mute"></i>
+          </button>
+        </div>
+
+        <!-- Mermaid 렌더링 캔버스 -->
+        <div class="bg-slate-50/50 border border-dashed border-slate-200 rounded-xl p-4 flex-1 flex items-center justify-center overflow-auto min-h-[400px]">
+          <div class="mermaid w-full text-center">
+            erDiagram
+              monitored_subjects ||--o| safety_statuses : "1:1 관계 (has)"
+              monitored_subjects ||--o{ activity_logs : "1:N 관계 (records)"
+              monitored_subjects ||--o{ devices : "1:N 관계 (has registered)"
+              monitored_subjects ||--o{ emergency_notifications : "1:N 관계 (sends)"
+              monitored_subjects ||--o{ weekly_reports : "1:N 관계 (analyzes)"
+              devices ||--o{ sensor_events : "1:N 관계 (generates)"
+              monitored_subjects ||--o{ push_subscriptions : "1:N 관계 (subscribes)"
+
+              monitored_subjects {
+                  int id PK "대상자 고유 식별자"
+                  varchar name "성함"
+                  varchar guardian_phone "보호자 번호"
+                  varchar profile_image_url "프로필 이미지 URL"
+                  decimal latitude "자택 위도 GPS"
+                  decimal longitude "자택 경도 GPS"
+                  varchar medical_conditions "기저질환 필터링 정보"
+                  timestamp created_at "등록시각"
+              }
+
+              safety_statuses {
+                  int id PK "상태 식별 ID"
+                  int subject_id FK "대상자 ID"
+                  varchar status "SAFE / DANGER"
+                  varchar last_active_location "최종 활동 공간"
+                  timestamp last_detected_at "최종 활동 시각"
+              }
+
+              activity_logs {
+                  int id PK "로그 고유 ID"
+                  int subject_id FK "대상자 ID"
+                  varchar room "공간"
+                  varchar icon "아이콘"
+                  timestamp detected_at "감지시간"
+              }
+
+              devices {
+                  int id PK "기기 ID"
+                  int subject_id FK "설치자 ID"
+                  varchar type "공유기/센서"
+                  varchar name "명칭"
+                  varchar status "Connected/Disconnected"
+                  varchar power_source "전원"
+                  int battery_level "배터리"
+                  varchar icon "아이콘"
+              }
+
+              sensor_events {
+                  int id PK "센서 이벤트 ID"
+                  int device_id FK "기기 ID"
+                  varchar detected_status "SAFE/DANGER"
+                  varchar location "구역"
+                  timestamp created_at "수집일시"
+              }
+
+              emergency_notifications {
+                  int id PK "알림 ID"
+                  int subject_id FK "대상자 ID"
+                  varchar receiver_number "수신번호"
+                  varchar notification_type "SMS/VOICE"
+                  text message_body "본문"
+                  varchar status "발송상태"
+                  varchar service_id "통신ID"
+                  timestamp sent_at "발송일시"
+              }
+
+              weekly_reports {
+                  int id PK "리포트 ID"
+                  int subject_id FK "대상자 ID"
+                  date start_date "시작일"
+                  date end_date "종료일"
+                  int average_sleep_minutes "수면(분)"
+                  text sleep_evaluation "수면소견"
+                  int average_toilet_frequency "화장실빈도"
+                  text toilet_evaluation "화장실소견"
+                  varchar activity_level_status "활동성등급 필터"
+                  text recommendation_text "AI 추천가이드"
+                  varchar activity_graph_url "그래프 이미지 URL"
+                  text activity_summary "종합요약"
+                  timestamp created_at "작성시각"
+              }
+
+              push_subscriptions {
+                  int id PK "구독 ID"
+                  int subject_id FK "대상자 ID"
+                  text endpoint "푸시 통신 주소"
+                  varchar p256dh "공개 키"
+                  varchar auth "인증 비밀키"
+                  timestamp created_at "등록시각"
+              }
+          </div>
+        </div>
+      </section>
+      
+    </div>
+  </main>
+
+  <!-- 하단 푸터 -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-mute">
+      <p>© 2026 Mother's Safety Monitor. All rights reserved.</p>
+      <div class="flex gap-4">
+        <a href="API_SPEC.md" class="hover:text-primary font-medium">RESTful API Spec 보기</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 아이콘 로드
+    lucide.createIcons();
+  </script>
+</body>
+</html>

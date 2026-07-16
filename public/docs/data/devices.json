@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "type": "Router",
+    "name": "거실 메인 WiFi 공유기",
+    "status": "Connected",
+    "power": "AC Power",
+    "icon": "wifi"
+  },
+  {
+    "id": 2,
+    "type": "Sensor",
+    "name": "주방 CSI 파형 센서",
+    "status": "Connected",
+    "battery": 85,
+    "icon": "radio"
+  },
+  {
+    "id": 3,
+    "type": "Sensor",
+    "name": "침실 CSI 파형 센서",
+    "status": "Disconnected",
+    "battery": 15,
+    "icon": "radio"
+  }
+]

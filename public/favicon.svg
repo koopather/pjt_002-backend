@@ -1,0 +1,48 @@
+<!--
+  나노 바나나(Nano Banana) 패비콘 아이콘입니다.
+  하이테크 회로선(Circuit Lines)과 네온 테마를 적용하여 미래지향적인 느낌을 줍니다.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <defs>
+    <!-- 바나나 바디의 입체감을 위한 선형 그라데이션 -->
+    <linearGradient id="bananaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE135" /> <!-- 밝은 바나나 노랑 -->
+      <stop offset="100%" stop-color="#FFB300" /> <!-- 어두운 바나나 주황빛 노랑 -->
+    </linearGradient>
+    
+    <!-- 네온 회로선의 발광 효과를 위한 필터 -->
+    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- 1. 바나나 기본 몸통 (Path 베지에 곡선으로 구현) -->
+  <path d="M 75,15 C 80,18 83,23 78,33 C 68,53 48,73 23,78 C 17,79 13,77 14,72 C 18,65 24,58 31,50 C 46,34 60,20 75,15 Z" 
+        fill="url(#bananaGrad)" />
+        
+  <!-- 2. 바나나 꼭지 및 끝부분 마감 (갈색 디테일) -->
+  <path d="M 75,15 C 77,14 79,15 80,17 C 81,19 79,21 77,22 Z" fill="#5D4037" />
+  <path d="M 14,72 C 13,73 12,74 13,75 C 14,76 16,75 17,74 Z" fill="#3E2723" />
+
+  <!-- 3. 미래지향적 나노 회로선 (Cyberpunk Circuit Lines) -->
+  <!-- 회로선 1 -->
+  <path d="M 68,26 L 50,42 L 38,42" 
+        stroke="#00E5FF" stroke-width="2.5" fill="none" stroke-linecap="round" 
+        filter="url(#neonGlow)" />
+  <circle cx="38" cy="42" r="3.5" fill="#00E5FF" filter="url(#neonGlow)" />
+
+  <!-- 회로선 2 -->
+  <path d="M 52,44 L 40,56 L 26,56" 
+        stroke="#00E5FF" stroke-width="2.5" fill="none" stroke-linecap="round" 
+        filter="url(#neonGlow)" />
+  <circle cx="26" cy="56" r="3.5" fill="#00E5FF" filter="url(#neonGlow)" />
+
+  <!-- 4. 나노 입자 방출 효과 (빛나는 점들) -->
+  <circle cx="22" cy="28" r="2" fill="#00E5FF" opacity="0.8" filter="url(#neonGlow)" />
+  <circle cx="82" cy="58" r="2.5" fill="#00E5FF" opacity="0.7" filter="url(#neonGlow)" />
+  <circle cx="58" cy="74" r="1.5" fill="#00E5FF" opacity="0.9" filter="url(#neonGlow)" />
+</svg>

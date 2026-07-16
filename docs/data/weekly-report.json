@@ -1,0 +1,16 @@
+{
+  "startDate": "2026-07-06",
+  "endDate": "2026-07-12",
+  "sleepAnalysis": {
+    "averageSleepMinutes": 480,
+    "evaluation": "안정적인 수면 패턴을 유지하고 계십니다."
+  },
+  "toiletUsage": {
+    "averageDailyFrequency": 5,
+    "evaluation": "정상 범위 내의 화장실 이용 빈도입니다."
+  },
+  "activityLevelStatus": "NORMAL",
+  "recommendationText": "하루 중 앉아 계시는 시간이 다소 깁니다. 거실 내에서 가벼운 스트레칭과 제자리 걷기를 10분 정도 진행할 것을 제안합니다.",
+  "activityGraphUrl": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=600",
+  "activitySummary": "일주일간의 움직임이 전주 대비 약 5% 증가하여 활발한 상태를 보이고 있습니다."
+}
