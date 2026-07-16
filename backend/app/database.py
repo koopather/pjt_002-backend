@@ -1,7 +1,19 @@
 import os
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
+
+# [시각적 흔적 - 로컬 및 Vercel 환경변수 호환 로드 📡] (한국어 주석)
+# backend/app/database.py 상위 폴더인 backend/.env 파일을 로드하도록 경로 계산
+app_dir = os.path.dirname(os.path.abspath(__file__))
+backend_dir = os.path.dirname(app_dir)
+env_path = os.path.join(backend_dir, '.env')
+
+if os.path.exists(env_path):
+    load_dotenv(dotenv_path=env_path)
+else:
+    load_dotenv()
 
 # 💡 [Connection Pool (커넥션 풀)]
 # 실생활 비유: 매번 목마를 때마다 물길을 파지 않고, 미리 **'물통 세트(커넥션)'**를 떠놓고 필요할 때마다 꺼내 쓰는 시스템입니다.

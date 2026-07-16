@@ -526,6 +526,8 @@ def get_safety_status(request: Request, subject_id: int = 1, db: Session = Depen
             
         return result
     except Exception as e:
+        import traceback
+        traceback.print_exc() # 상세 500 에러 로그 출력을 위한 임시 디버깅 코드 추가
         raise HTTPException(status_code=500, detail=f"서버 에러가 발생했습니다: {str(e)}")
 
 
@@ -830,33 +832,65 @@ def create_device(payload: schemas.DeviceCreateRequest, subject_id: int = 1, db:
 # =================================================================
 # 2.4.2. [시각적 흔적] PWA 푸시 알림 디바이스 토큰 등록 API (Post Device Token)
 # =================================================================
-@app.post("/api/v1/devices/token", status_code=status.HTTP_200_OK)
-async def register_device_token(request: Request, subject_id: int = 1):
+@app.post("/api/v1/devices/token", status_code=status.HTTP_200_OK, response_model=schemas.PushSubscriptionResponse)
+async def register_device_token(request: Request, subject_id: int = 1, db: Session = Depends(get_db)):
     """
-    [시각적 흔적 - PWA 디바이스 토큰 등록 엔드포인트 추가 완료]
-    프론트엔드로부터 전달받은 PWA 브라우저 푸시 토큰(Subscription JSON)을 수신하여
-    서버 콘솔에 로깅하고 가상 성공 응답을 반환합니다. (한국어 주석)
+    [시각적 흔적 - PWA 디바이스 토큰 등록 엔드포인트 실제 DB 연동 완료 📡]
+    프론트엔드로부터 전달받은 PWA 브라우저 푸시 토큰(Subscription JSON)을 수신하여 DB에 저장합니다. (한국어 주석)
     """
     try:
         payload = await request.json()
         subscription = payload.get("subscription")
         
+        if not subscription:
+            raise HTTPException(status_code=400, detail="Subscription 정보가 누락되었습니다.")
+        
+        endpoint = subscription.get("endpoint")
+        keys = subscription.get("keys", {})
+        p256dh = keys.get("p256dh")
+        auth = keys.get("auth")
+        
+        if not endpoint or not p256dh or not auth:
+            raise HTTPException(status_code=400, detail="Subscription의 필수 항목(endpoint, keys.p256dh, keys.auth)이 누락되었습니다.")
+        
         # 💡 [Real-World Analogy (실생활 비유)]
-        # 손님(프론트엔드)이 알려준 '우편 주소 카드(Subscription)'를 가게 장부(로그)에 기록해두는 절차입니다.
-        # 나중에 알림이 발송될 때 이 주소 카드를 가져와 배달원에게 전달하게 됩니다.
+        # 중복 등록을 방지하기 위해, 같은 우편 주소(endpoint)가 이미 장부에 적혀 있는지 먼저 검사합니다.
+        # 이미 존재한다면 최신 정보로 덮어쓰고(Update), 없다면 신규 기기로 등록(Insert)합니다.
+        
+        query = """
+            INSERT INTO push_subscriptions (subject_id, endpoint, p256dh, auth)
+            VALUES (:subject_id, :endpoint, :p256dh, :auth)
+            ON CONFLICT (endpoint)
+            DO UPDATE SET
+                subject_id = EXCLUDED.subject_id,
+                p256dh = EXCLUDED.p256dh,
+                auth = EXCLUDED.auth
+            RETURNING id;
+        """
+        
+        result = db.execute(text(query), {
+            "subject_id": subject_id,
+            "endpoint": endpoint,
+            "p256dh": p256dh,
+            "auth": auth
+        }).mappings().first()
+        
+        db.commit()
         
         print("\n" + "="*60)
-        print(f"📡 [PWA Device Token Registered] 대상자 ID: {subject_id}")
-        print(f"🔑 Subscription JSON:")
-        print(json.dumps(subscription, indent=2))
+        print(f"📡 [PWA Device Token Registered & Saved to DB] ID: {result['id']} | 대상자 ID: {subject_id}")
+        print(f"🔑 Endpoint: {endpoint}")
         print("="*60 + "\n")
         
         return {
             "success": True,
-            "message": f"대상자 {subject_id}번 기기의 PWA 알림 디바이스 토큰이 서버에 정상 등록되었습니다."
+            "message": f"대상자 {subject_id}번 기기의 PWA 알림 디바이스 토큰이 DB에 성공적으로 등록되었습니다."
         }
+    except HTTPException as he:
+        raise he
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"디바이스 토큰 수신 및 분석 실패: {str(e)}")
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"디바이스 토큰 저장 실패: {str(e)}")
 
 
 

@@ -31,6 +31,8 @@ class MonitoredSubject(Base):
     devices = relationship("Device", back_populates="subject")
     notifications = relationship("EmergencyNotification", back_populates="subject")
     weekly_reports = relationship("WeeklyReport", back_populates="subject")
+    # [시각적 흔적 - PWA 알림 수신 토큰 관계 설정 📡] (한국어 주석)
+    push_subscriptions = relationship("PushSubscriptionModel", back_populates="subject")
 
 
 class SafetyStatus(Base):
@@ -124,3 +126,19 @@ class WeeklyReport(Base):
     created_at = Column(DateTime, nullable=False, server_default=func.now())
 
     subject = relationship("MonitoredSubject", back_populates="weekly_reports")
+
+
+# [시각적 흔적 - PWA 알림 구독을 위한 테이블 ORM 모델 📡]
+class PushSubscriptionModel(Base):
+    """PWA 푸시 알림 구독 정보 테이블 ORM 모델 (한국어 주석)"""
+    __tablename__ = "push_subscriptions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    subject_id = Column(Integer, ForeignKey("monitored_subjects.id", ondelete="CASCADE"))
+    endpoint = Column(Text, nullable=False, unique=True) # 중복 방지를 위한 유니크 제약 (한국어 주석)
+    p256dh = Column(String(250), nullable=False)
+    auth = Column(String(100), nullable=False)
+    created_at = Column(DateTime, nullable=False, server_default=func.now())
+
+    # [시각적 흔적 - 대상자 매핑 역방향 릴레이션 정의 📡] (한국어 주석)
+    subject = relationship("MonitoredSubject", back_populates="push_subscriptions")

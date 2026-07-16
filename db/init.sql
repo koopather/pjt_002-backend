@@ -86,6 +86,18 @@ CREATE TABLE weekly_reports (
     created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
+-- [시각적 흔적 - PWA 알림 구독을 위한 기기 토큰 테이블 추가 📡]
+-- 8. push_subscriptions (PWA 푸시 알림 구독 정보 테이블)
+-- 보호자가 모바일/브라우저 홈 화면 외부 백그라운드에서도 긴급 위험 경보를 수신할 수 있도록 발급받은 디바이스 토큰(Push Subscription) 정보를 보관합니다. (한국어 주석)
+CREATE TABLE push_subscriptions (
+    id SERIAL PRIMARY KEY,
+    subject_id INT REFERENCES monitored_subjects(id) ON DELETE CASCADE,
+    endpoint TEXT NOT NULL UNIQUE, -- 기기별 고유 통신 엔드포인트 URL
+    p256dh VARCHAR(250) NOT NULL,  -- 기기 암호화 공개 자물쇠 키
+    auth VARCHAR(100) NOT NULL,   -- 브라우저 푸시 인증 비밀키
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
 -- ==========================================
 -- 초기 목업(Mock) 데이터 인서트
 -- ==========================================

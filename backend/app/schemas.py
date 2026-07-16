@@ -168,3 +168,31 @@ class CollectorRawDataResponse(BaseModel):
     message: str
     loggedAt: datetime
 
+
+# ==========================================
+# [시각적 흔적 - PWA 푸시 알림 디바이스 토큰 관련 스키마 추가 📡] (한국어 주석)
+# ==========================================
+
+class PushSubscriptionKeys(BaseModel):
+    """Web Push 암호화 키 정보 규격 (p256dh, auth) (한국어 주석)"""
+    p256dh: str
+    auth: str
+
+
+class PushSubscriptionInfo(BaseModel):
+    """Web Push Subscription 정보 규격 (endpoint, keys) (한국어 주석)"""
+    endpoint: str
+    keys: PushSubscriptionKeys
+
+
+class PushSubscriptionRequest(BaseModel):
+    """디바이스 토큰 등록 요청 바디 스키마 (한국어 주석)"""
+    subscription: PushSubscriptionInfo
+
+
+class PushSubscriptionResponse(BaseModel):
+    """디바이스 토큰 등록 결과 응답 스키마 (한국어 주석)"""
+    success: bool
+    message: str
+
+
