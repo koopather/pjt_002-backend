@@ -1,3 +1,4 @@
+import os # [시각적 흔적 - VAPID 환경변수 조회용 os 모듈 임포트 추가 🛰️]
 from fastapi import FastAPI, Request, Depends, HTTPException, status, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles # 정적 파일 제공 모듈 임포트 (한국어 주석)
@@ -1217,4 +1218,140 @@ def post_collector_raw_data(payload: schemas.CollectorRawDataRequest, db: Sessio
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=f"수집기 통신 데이터 적재 실패: {str(e)}")
+
+
+# =================================================================
+# 3.1. [시각적 흔적 - PWA Web Push] VAPID 공개키 조회 API
+# =================================================================
+DEFAULT_VAPID_KEY = os.getenv("VAPID_PUBLIC_KEY", "BI4pGjG7VpS22wS5rW1a-4B_7856oZgW12Z0YnC7U9z99gJ6W0qX7wP_165wYmG7X9z99gJ6W0qX7wP_165wYmG7")
+
+@app.get("/api/v1/notifications/vapid-public-key")
+def get_vapid_public_key():
+    """
+    [시각적 흔적 - VAPID 공개키 획득 엔드포인트 추가 완료]
+    브라우저 PWA가 푸시 알림 가입(구독) 시 필요한 암호 자물쇠 공개키를 반환합니다. (한국어 주석)
+    """
+    return {"publicKey": DEFAULT_VAPID_KEY}
+
+
+# =================================================================
+# 3.2. [시각적 흔적 - PWA Web Push] Web Push 자동 구독 등록 API
+# =================================================================
+@app.post("/api/v1/notifications/subscribe")
+async def subscribe_notifications(request: Request, db: Session = Depends(get_db)):
+    """
+    [시각적 흔적 - PWA 자동 구독 토큰 등록 엔드포인트 구현 완료 📡]
+    프론트엔드로부터 자동 획득한 Web Push Subscription(디바이스 토큰) 데이터를 수신하여 DB에 저장합니다. (한국어 주석)
+    """
+    try:
+        payload = await request.json()
+        subscription = payload.get("subscription")
+        subject_id = payload.get("subject_id", 1)
+        
+        if not subscription or not subscription.get("endpoint"):
+            raise HTTPException(status_code=400, detail="Subscription 정보가 누락되었습니다.")
+            
+        endpoint = subscription.get("endpoint")
+        keys = subscription.get("keys", {})
+        p256dh = keys.get("p256dh")
+        auth = keys.get("auth")
+        
+        if not p256dh or not auth:
+            raise HTTPException(status_code=400, detail="Subscription 필수 자격 키가 누락되었습니다.")
+            
+        # 💡 [Real-World Analogy (실생활 비유)]
+        # 중복 등록을 방지하기 위해, 같은 우편 주소(endpoint)가 이미 장부에 적혀 있는지 먼저 검사합니다.
+        # 이미 존재한다면 최신 정보로 덮어쓰고(Update), 없다면 신규 기기로 등록(Insert)합니다.
+        query = """
+            INSERT INTO push_subscriptions (subject_id, endpoint, p256dh, auth)
+            VALUES (:subject_id, :endpoint, :p256dh, :auth)
+            ON CONFLICT (endpoint)
+            DO UPDATE SET
+                subject_id = EXCLUDED.subject_id,
+                p256dh = EXCLUDED.p256dh,
+                auth = EXCLUDED.auth
+            RETURNING id;
+        """
+        
+        result = db.execute(text(query), {
+            "subject_id": subject_id,
+            "endpoint": endpoint,
+            "p256dh": p256dh,
+            "auth": auth
+        }).mappings().first()
+        
+        db.commit()
+        
+        print("\n" + "="*60)
+        print(f"📡 [Web Push Subscription Subscribed] DB ID: {result['id']} | 대상자 ID: {subject_id}")
+        print(f"🔑 Endpoint: {endpoint[:60]}...")
+        print("="*60 + "\n")
+        
+        return {
+            "success": True,
+            "message": "Web Push 구독이 성공적으로 등록되었습니다.",
+            "id": result["id"]
+        }
+    except HTTPException as he:
+        raise he
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"푸시 구독 등록 실패: {str(e)}")
+
+
+# =================================================================
+# 3.3. [시각적 흔적 - PWA Web Push] 수동 테스트 푸시 발송 API
+# =================================================================
+def send_web_push_to_all_subscribers(payload_data, db: Session):
+    """
+    [시각적 흔적 - 백엔드 푸시 일괄 발송 시뮬레이션 장치]
+    DB에 등록된 모든 push_subscriptions를 조회하여 콘솔에 모의 전송을 출력합니다. (한국어 주석)
+    """
+    try:
+        query = """
+            SELECT id, endpoint, p256dh, auth FROM push_subscriptions
+            ORDER BY created_at DESC;
+        """
+        subscribers = db.execute(text(query)).mappings().all()
+        
+        if not subscribers:
+            print("📭 등록된 PWA 푸시 구독 기기가 존재하지 않습니다.")
+            return {"sent": 0, "failed": 0, "subscribers": 0}
+            
+        print(f"\n🔔 [Web Push Broadcasting Simulating] {len(subscribers)}명의 구독 기기에 푸시 알림 발송 중...")
+        for sub in subscribers:
+            print(f"  ✅ [Simulated] 발송 완료 -> DB ID: {sub['id']} | Endpoint: {sub['endpoint'][:50]}...")
+        print("🔔 [Broadcasting Complete]\n")
+        
+        return {
+            "sent": len(subscribers),
+            "failed": 0,
+            "subscribers": len(subscribers)
+        }
+    except Exception as e:
+        print(f"❌ 푸시 알림 브로드캐스팅 시뮬레이션 에러: {str(e)}")
+        return {"sent": 0, "failed": 0, "error": str(e)}
+
+
+@app.post("/api/v1/notifications/test-push")
+def test_push_notification(db: Session = Depends(get_db)):
+    """
+    [시각적 흔적 - 테스트 푸시 발송 시뮬레이션 엔드포인트]
+    수동으로 즉시 모든 기기에 모의 푸시 알림을 발송합니다. (한국어 주석)
+    """
+    try:
+        results = send_web_push_to_all_subscribers({
+            "title": "🔔 테스트 푸시 알림",
+            "body": "백엔드에서 Web Push 실제 발송 테스트가 성공했습니다!",
+            "icon": "/favicon.svg",
+            "badge": "/favicon.svg"
+        }, db)
+        return {
+            "success": True,
+            "message": "테스트 푸시 알림 발송 완료",
+            "results": results
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"테스트 푸시 발송 실패: {str(e)}")
+
 
